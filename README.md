@@ -18,22 +18,23 @@ pip install .
 
 # Generate your first image
 codepicture snippet.py -o output.png
+
 ```
 
 ## Features
 
-- **Multiple output formats** -- PNG, SVG, and PDF
-- **260+ languages** via Pygments syntax highlighting, plus a custom MLIR lexer
-- **Catppuccin themes** and built-in Pygments themes (Dracula, Monokai, One Dark, and more)
-- **macOS-style window controls** -- red/yellow/green traffic light buttons
-- **Drop shadow effect** for a polished, floating appearance
-- **Line numbers** with configurable starting offset
-- **Configurable typography** -- bundled JetBrains Mono font, adjustable size and line height
-- **Word wrap** -- automatic wrapping when using fixed window width
-- **Visual tuning** -- padding, corner radius, background color
-- **TOML config file** for persistent defaults
-- **Auto-detect language** from file extension
-- **Reads from file or stdin**
+* **Multiple output formats** -- PNG, SVG, and PDF
+* **260+ languages** via Pygments syntax highlighting, plus a custom MLIR lexer
+* **Catppuccin themes** and built-in Pygments themes (Dracula, Monokai, One Dark, and more)
+* **macOS-style window controls** -- red/yellow/green traffic light buttons
+* **Drop shadow effect** for a polished, floating appearance
+* **Line numbers** with configurable starting offset
+* **Configurable typography** -- bundled JetBrains Mono font, adjustable size and line height
+* **Word wrap** -- automatic wrapping when using fixed window width
+* **Visual tuning** -- padding, corner radius, background color
+* **TOML config file** for persistent defaults
+* **Auto-detect language** from file extension
+* **Reads from file or stdin**
 
 ## Usage
 
@@ -41,24 +42,28 @@ Basic usage -- render a Python file to PNG:
 
 ```bash
 codepicture hello.py -o hello.png
+
 ```
 
 Apply a specific theme:
 
 ```bash
 codepicture main.rs -o main.png --theme monokai
+
 ```
 
 SVG output with shadow disabled:
 
 ```bash
 codepicture app.tsx -o app.svg --no-shadow
+
 ```
 
 Read from stdin (requires `--language`):
 
 ```bash
 echo 'print("hello")' | codepicture - -o hello.png --language python
+
 ```
 
 Custom styling:
@@ -69,12 +74,14 @@ codepicture code.go -o code.png \
   --padding 60 \
   --no-line-numbers \
   --background "#1e1e2e"
+
 ```
 
 ## CLI Reference
 
 ```
 codepicture INPUT_FILE -o OUTPUT [OPTIONS]
+
 ```
 
 Use `-` as INPUT_FILE to read from stdin (requires `--language`).
@@ -82,14 +89,14 @@ Use `-` as INPUT_FILE to read from stdin (requires `--language`).
 ### Output
 
 | Option | Description |
-|--------|-------------|
+| --- | --- |
 | `-o, --output PATH` | Output image path (required) |
 | `-f, --format FORMAT` | Output format: `png`, `svg`, `pdf` (inferred from extension) |
 
 ### Theme and Language
 
 | Option | Description |
-|--------|-------------|
+| --- | --- |
 | `-t, --theme NAME` | Color theme name (default: catppuccin-mocha) |
 | `-l, --language NAME` | Source language (auto-detected from extension if omitted) |
 | `--list-themes` | List all available themes and exit |
@@ -97,7 +104,7 @@ Use `-` as INPUT_FILE to read from stdin (requires `--language`).
 ### Typography
 
 | Option | Description |
-|--------|-------------|
+| --- | --- |
 | `--font NAME` | Font family name (default: JetBrains Mono) |
 | `--font-size N` | Font size in points |
 | `--line-height N` | Line height multiplier |
@@ -106,7 +113,7 @@ Use `-` as INPUT_FILE to read from stdin (requires `--language`).
 ### Visual
 
 | Option | Description |
-|--------|-------------|
+| --- | --- |
 | `--padding N` | Padding around code in pixels |
 | `--corner-radius N` | Window corner radius |
 | `--background COLOR` | Background color (`#RRGGBB`) |
@@ -114,40 +121,41 @@ Use `-` as INPUT_FILE to read from stdin (requires `--language`).
 ### Line Numbers
 
 | Option | Description |
-|--------|-------------|
+| --- | --- |
 | `--line-numbers / --no-line-numbers` | Show or hide line numbers |
 | `--line-offset N` | Starting line number |
 
 ### Window
 
 | Option | Description |
-|--------|-------------|
+| --- | --- |
 | `--window-controls / --no-window-controls` | Show or hide window controls |
 | `--title TEXT` | Window title text |
 
 ### Window Size
 
 | Option | Description |
-|--------|-------------|
+| --- | --- |
 | `--width N` | Window width in pixels (enables word wrap) |
 | `--height N` | Window height in pixels |
 
 ### Shadow
 
 | Option | Description |
-|--------|-------------|
+| --- | --- |
 | `--shadow / --no-shadow` | Enable or disable drop shadow |
 
 ### Config
 
 | Option | Description |
-|--------|-------------|
+| --- | --- |
 | `--config PATH` | Config file path (overrides default search) |
 
 ### Meta
 
 | Option | Description |
-|--------|-------------|
+| --- | --- |
+| `--dry-run` | Validate inputs, config, theme, and layout without writing output |
 | `-v, --verbose` | Show processing steps on stderr |
 | `-V, --version` | Show version and exit |
 
@@ -189,6 +197,7 @@ corner_radius = 8
 background_color = "#1e1e2e"
 # window_width = 800    # optional: fixed width (enables word wrap)
 # window_height = 600   # optional: fixed height
+
 ```
 
 CLI flags always override config file values.
@@ -208,6 +217,7 @@ codepicture code.py -o output.png --highlight '3-5'
 codepicture code.py -o output.png \
   --highlight '3-5:add' \
   --highlight '10:remove'
+
 ```
 
 ### Highlight Styles
@@ -215,7 +225,7 @@ codepicture code.py -o output.png \
 Four built-in styles are available:
 
 | Style | Usage | Effect |
-|-------|-------|--------|
+| --- | --- | --- |
 | `highlight` | `--highlight '3-5'` or `--highlight '3-5:highlight'` | Yellow background (default style) |
 | `add` | `--highlight '3-5:add'` | Green background with `+` gutter indicator |
 | `remove` | `--highlight '3-5:remove'` | Red background with `-` gutter indicator |
@@ -228,19 +238,14 @@ codepicture diff.py -o diff.png \
   --highlight '1-3:add' \
   --highlight '7-9:remove' \
   --highlight '12:highlight'
+
 ```
 
 **Dark theme (Catppuccin Mocha):**
 
-![Highlight styles on dark theme](docs/examples/highlight-dark.png)
-
 **Light theme (Catppuccin Latte):**
 
-![Highlight styles on light theme](docs/examples/highlight-light.png)
-
 **Focus mode** dims unfocused lines for emphasis:
-
-![Focus mode example](docs/examples/highlight-focus.png)
 
 ### Configuration (TOML)
 
@@ -260,6 +265,7 @@ color = "#FF333340"       # red at 25% opacity
 
 [highlight_styles.highlight]
 color = "#FFE65040"       # yellow at 25% opacity
+
 ```
 
 `focus` is a dim-only marker — it has no background or gutter mark, so it
@@ -282,12 +288,14 @@ for your platform before installing codepicture.
 
 ```bash
 brew install cairo pango
+
 ```
 
 **Ubuntu / Debian:**
 
 ```bash
 apt install libcairo2-dev libgirepository1.0-dev libpango1.0-dev
+
 ```
 
 Python 3.13 or later is required.
@@ -296,13 +304,14 @@ Python 3.13 or later is required.
 
 ### Setup
 
-Install [system dependencies](#system-dependencies) first, then:
+Install [system dependencies](https://www.google.com/search?q=%23system-dependencies) first, then:
 
 ```bash
-git clone https://github.com/your-username/codepicture.git
+git clone [https://github.com/your-username/codepicture.git](https://github.com/your-username/codepicture.git)
 cd codepicture
 uv sync
 uv run pre-commit install
+
 ```
 
 ### Linting and Formatting
@@ -318,6 +327,7 @@ uv run ruff check --fix .
 
 # Format code
 uv run ruff format .
+
 ```
 
 Configuration lives in `pyproject.toml` under `[tool.ruff]`.
@@ -329,12 +339,14 @@ each commit. Install the hooks once after cloning:
 
 ```bash
 uv run pre-commit install
+
 ```
 
 To run all hooks manually against the entire codebase:
 
 ```bash
 uv run pre-commit run --all-files
+
 ```
 
 ### Running Tests
@@ -345,6 +357,7 @@ uv run pytest
 
 # Run with coverage
 uv run pytest --cov
+
 ```
 
 ### Updating Visual Regression References
@@ -355,6 +368,7 @@ defaults, bug fixes), regenerate the baselines:
 
 ```bash
 uv run pytest --snapshot-update
+
 ```
 
 Updated tests show as **skipped** — this is expected (each skip wrote a new
@@ -363,6 +377,7 @@ baseline). Verify the images look correct, then commit them:
 ```bash
 git add tests/visual/references/
 git commit -m "test: update visual regression baselines"
+
 ```
 
 ### Running Benchmarks
@@ -379,6 +394,7 @@ uv run pytest tests/benchmarks/ --benchmark-only --benchmark-json=results.json
 
 # Run a specific stage benchmark
 uv run pytest tests/benchmarks/test_bench_pipeline.py --benchmark-only -v
+
 ```
 
 The project has 300+ tests with an 80% coverage requirement.

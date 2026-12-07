@@ -45,10 +45,13 @@ def list_themes_callback(value: bool) -> None:
         raise typer.Exit()
 
 
-def infer_format(output_path: Path, explicit_format: str | None) -> OutputFormat:
+def infer_format(output_path: Path | None, explicit_format: str | None) -> OutputFormat:
     """Infer output format from path extension or explicit flag."""
     if explicit_format:
         return OutputFormat(explicit_format.lower())
+
+    if output_path is None:
+        return OutputFormat.PNG
 
     ext = output_path.suffix.lower()
     format_map = {
@@ -91,8 +94,11 @@ def main(
         str, typer.Argument(help="Source code file path, or - for stdin")
     ],
     output: Annotated[
-        Path, typer.Option("-o", "--output", help="Output image path (required)")
-    ],
+        Path | None,
+        typer.Option(
+            "-o", "--output", help="Output image path (required unless --dry-run)"
+        ),
+    ] = None,
     # Config file
     config_file: Annotated[
         Path | None,
@@ -177,6 +183,14 @@ def main(
         float,
         typer.Option("--timeout", help="Rendering timeout in seconds (0 to disable)"),
     ] = 30.0,
+    # Execution mode
+    dry_run: Annotated[
+        bool,
+        typer.Option(
+            "--dry-run",
+            help="Validate inputs, config, theme, and layout without writing output",
+        ),
+    ] = False,
     # Meta options
     verbose: Annotated[
         bool, typer.Option("-v", "--verbose", help="Show processing steps")
@@ -202,6 +216,11 @@ def main(
     ] = False,
 ) -> None:
     """Generate a beautiful image from source code."""
+    if output is None and not dry_run:
+        raise typer.BadParameter(
+            "Missing required option '-o' / '--output'", param_hint="'-o'"
+        )
+
     effective_timeout = None if timeout == 0 else timeout
 
     try:
@@ -261,12 +280,15 @@ def main(
             cli_overrides=cli_overrides,
         )
 
-        # Generate image
+        # Validate or generate image
         if verbose:
-            err_console.print(
-                f"[dim]Rendering to {output} "
-                f"(timeout: {effective_timeout or 'disabled'}s)...[/dim]"
-            )
+            if dry_run:
+                err_console.print("[dim]Dry run: validating pipeline...[/dim]")
+            else:
+                err_console.print(
+                    f"[dim]Rendering to {output} "
+                    f"(timeout: {effective_timeout or 'disabled'}s)...[/dim]"
+                )
 
         generate_image_with_timeout(
             code=code,
@@ -275,10 +297,13 @@ def main(
             language=language,
             filename=filename,
             timeout=effective_timeout,
+            dry_run=dry_run,
         )
 
         if verbose:
-            err_console.print("[green]Done![/green]")
+            err_console.print(
+                "[green]Dry run valid![/green]" if dry_run else "[green]Done![/green]"
+            )
 
     except RenderTimeoutError as e:
         err_console.print(f"[red]Error:[/red] {e}")
@@ -286,6 +311,8 @@ def main(
     except CodepictureError as e:
         err_console.print(f"[red]Error:[/red] {e}")
         raise typer.Exit(EXIT_ERROR) from None
+    except typer.BadParameter:
+        raise
     except Exception as e:
         err_console.print(f"[red]Error:[/red] Unexpected error: {e}")
         raise typer.Exit(EXIT_ERROR) from None
