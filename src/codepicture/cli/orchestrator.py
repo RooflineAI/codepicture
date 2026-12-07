@@ -20,29 +20,31 @@ from codepicture import (
     get_theme,
     register_bundled_fonts,
 )
-from codepicture.errors import HighlightError, RenderTimeoutError
+from codepicture.errors import HighlightError, RenderError, RenderTimeoutError
 
 
 def generate_image(
     code: str,
-    output_path: Path,
+    output_path: Path | None,
     config: RenderConfig,
     language: str | None = None,
     filename: str | None = None,
+    dry_run: bool = False,
 ) -> None:
     """Orchestrate the full rendering pipeline.
 
     Args:
         code: Source code to render
-        output_path: Where to write the output image
+        output_path: Where to write the output image (unused when dry_run=True)
         config: Render configuration
         language: Explicit language override (auto-detected if None)
         filename: Original filename for language detection
+        dry_run: If True, validate inputs, theme, and layout without writing output
 
     Raises:
         HighlightError: If tokenization fails
         LayoutError: If layout calculation fails
-        RenderError: If rendering fails
+        RenderError: If rendering fails or output_path is missing outside dry_run
     """
     # 1. Register fonts
     register_bundled_fonts()
@@ -73,6 +75,12 @@ def generate_image(
     measurer = PangoTextMeasurer()
     engine = LayoutEngine(measurer, config)
     metrics = engine.calculate_metrics(tokens)
+
+    if dry_run:
+        return
+
+    if output_path is None:
+        raise RenderError("Output path is required when dry_run is False")
 
     # 6. Render
     renderer = Renderer(config)
@@ -111,21 +119,23 @@ def _write_output_atomic(data: bytes, output_path: Path) -> None:
 
 def generate_image_with_timeout(
     code: str,
-    output_path: Path,
+    output_path: Path | None,
     config: RenderConfig,
     language: str | None = None,
     filename: str | None = None,
     timeout: float | None = 30.0,
+    dry_run: bool = False,
 ) -> None:
     """Run generate_image with a timeout guard.
 
     Args:
         code: Source code to render.
-        output_path: Where to write the output image.
+        output_path: Where to write the output image (unused when dry_run=True).
         config: Render configuration.
         language: Explicit language override (auto-detected if None).
         filename: Original filename for language detection.
         timeout: Seconds to wait before aborting. None disables timeout.
+        dry_run: If True, validate inputs, theme, and layout without writing output.
 
     Raises:
         RenderTimeoutError: If rendering exceeds the timeout.
@@ -135,12 +145,25 @@ def generate_image_with_timeout(
     """
     if timeout is None:
         # Timeout disabled (--timeout 0 maps to None)
-        generate_image(code, output_path, config, language, filename)
+        generate_image(
+            code,
+            output_path,
+            config,
+            language,
+            filename,
+            dry_run=dry_run,
+        )
         return
 
     executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
     future = executor.submit(
-        generate_image, code, output_path, config, language, filename
+        generate_image,
+        code,
+        output_path,
+        config,
+        language,
+        filename,
+        dry_run=dry_run,
     )
     try:
         future.result(timeout=timeout)

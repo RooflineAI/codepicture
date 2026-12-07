@@ -148,6 +148,7 @@ Use `-` as INPUT_FILE to read from stdin (requires `--language`).
 
 | Option | Description |
 |--------|-------------|
+| `--dry-run` | Validate inputs, config, theme, and layout without writing output |
 | `-v, --verbose` | Show processing steps on stderr |
 | `-V, --version` | Show version and exit |
 
